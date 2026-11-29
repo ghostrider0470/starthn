@@ -66,6 +66,7 @@ const PUBLIC_ROUTE_RESOURCES: ReadonlyArray<
   readonly [RegExp, ReadonlyArray<ResourceSpec>]
 > = [
   [/^\/$/, ['landing']],
+  [/^\/virtual-office$/, []],
   [/^\/services(?:\/[^/]+)?$/, ['services']],
   [/^\/about$/, ['pages:about']],
   [/^\/mission-vision$/, ['pages:missionVision']],
@@ -94,7 +95,9 @@ export function resourcesForPath(pathname: string): Array<ResourceSpec> {
 /** Splits "pages:contact" into ["pages", "contact"]; "landing" → ["landing", null]. */
 export function parseSpec(spec: ResourceSpec): [string, string | null] {
   const colon = spec.indexOf(':')
-  return colon === -1 ? [spec, null] : [spec.slice(0, colon), spec.slice(colon + 1)]
+  return colon === -1
+    ? [spec, null]
+    : [spec.slice(0, colon), spec.slice(colon + 1)]
 }
 
 /** Drops duplicates and subtrees of namespaces that are included in full. */
@@ -102,7 +105,9 @@ export function dedupeSpecs(
   specs: ReadonlyArray<ResourceSpec>,
 ): Array<ResourceSpec> {
   const whole = new Set(
-    specs.filter((spec) => parseSpec(spec)[1] === null).map((s) => parseSpec(s)[0]),
+    specs
+      .filter((spec) => parseSpec(spec)[1] === null)
+      .map((s) => parseSpec(s)[0]),
   )
   const seen = new Set<string>()
   return specs.filter((spec) => {

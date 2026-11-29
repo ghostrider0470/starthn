@@ -16,6 +16,7 @@ export const SITEMAP_LOCALES: ReadonlyArray<string> = SEO_PRIORITY_LOCALES
 /** Static paths (no locale prefix — prepended per locale below). */
 export const STATIC_PATHS: ReadonlyArray<string> = [
   '',
+  '/virtual-office',
   '/services',
   '/services/bookkeeping-accounting',
   '/services/tax-consulting',
@@ -42,7 +43,7 @@ export const STATIC_PATHS: ReadonlyArray<string> = [
  * PR that changes page content; never set it from the clock (a lastmod that is
  * always "today" teaches Google to ignore the field for the whole site).
  */
-export const STATIC_CONTENT_LASTMOD = '2026-09-25'
+export const STATIC_CONTENT_LASTMOD = '2026-11-28'
 
 /** A blog_posts row LEFT JOINed with its translation row for one locale. */
 export interface SitemapPostRow {
@@ -176,7 +177,10 @@ ${entries}
 </sitemapindex>`
 }
 
-async function getPublishedSlugs(db: D1Database, locale: string): Promise<Array<SitemapPost>> {
+async function getPublishedSlugs(
+  db: D1Database,
+  locale: string,
+): Promise<Array<SitemapPost>> {
   const orm = drizzle(db)
   const rows = await orm
     .select({
@@ -242,7 +246,10 @@ async function childSitemapLastmods(
   }
 }
 
-export async function handleSitemap(request: Request, env: { DB?: D1Database }): Promise<Response | null> {
+export async function handleSitemap(
+  request: Request,
+  env: { DB?: D1Database },
+): Promise<Response | null> {
   const { pathname } = new URL(request.url)
 
   if (pathname === '/sitemap.xml') {

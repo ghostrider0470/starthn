@@ -42,7 +42,8 @@ public class GraphEmailService : IEmailService
             ["support"] = "Technical Support",
             ["partnerships"] = "Partnerships",
             ["careers"] = "Careers",
-            ["general"] = "General Inquiry"
+            ["general"] = "General Inquiry",
+            ["virtual-office"] = "Virtual Office / Virtuelni ured"
         };
 
         var subjectLabel = subjectMap.GetValueOrDefault(request.Subject, request.Subject);
@@ -54,14 +55,23 @@ public class GraphEmailService : IEmailService
 
         var messageBody = request.IsHtml
             ? request.Message
-            : $"<p>{System.Net.WebUtility.HtmlEncode(request.Message)}</p>";
+            : $"<p>{System.Net.WebUtility.HtmlEncode(request.Message).Replace("\r\n", "\n").Replace("\n", "<br>")}</p>";
+
+        var contactLine = string.IsNullOrWhiteSpace(request.Email)
+            ? System.Net.WebUtility.HtmlEncode(request.Phone)
+            : $"<a href=\"mailto:{System.Net.WebUtility.HtmlEncode(request.Email)}\">{System.Net.WebUtility.HtmlEncode(request.Email)}</a>";
+        // The service brief specifies this inbox; other contact categories keep MAIL_TO.
+        var recipient = request.Subject == "virtual-office" ? "info@starthn.ba" : _mailTo;
+        var replyTo = string.IsNullOrWhiteSpace(request.Email)
+            ? Array.Empty<object>()
+            : new object[] { new { emailAddress = new { address = request.Email, name = request.Name } } };
 
         var htmlBody = $"""
             {messageBody}
             <br>
             <p>Best regards,<br>
             {System.Net.WebUtility.HtmlEncode(request.Name)}{companyLine}<br>
-            <a href="mailto:{System.Net.WebUtility.HtmlEncode(request.Email)}">{System.Net.WebUtility.HtmlEncode(request.Email)}</a></p>
+            {contactLine}</p>
             <br>
             <hr style="border: none; border-top: 1px solid #ccc;">
             <p style="color: #888; font-size: 12px;">Sent via starthn.ba contact form &middot; Category: {System.Net.WebUtility.HtmlEncode(subjectLabel)}</p>
@@ -73,8 +83,8 @@ public class GraphEmailService : IEmailService
             {
                 subject = emailSubject,
                 body = new { contentType = "HTML", content = htmlBody },
-                toRecipients = new[] { new { emailAddress = new { address = _mailTo } } },
-                replyTo = new[] { new { emailAddress = new { address = request.Email, name = request.Name } } }
+                toRecipients = new[] { new { emailAddress = new { address = recipient } } },
+                replyTo
             },
             saveToSentItems = true
         };
