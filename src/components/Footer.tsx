@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import { designSystem } from '@/lib/design-system'
 import { getLocaleFromPath, withLocalePath } from '@/lib/i18n-utils'
+import { virtualOfficeLabel, VIRTUAL_OFFICE_PATH } from '@/lib/virtual-office'
 import { SERVICE_ROUTES } from '@/lib/service-routes'
 import { openCookieSettings } from '@/lib/consent'
 import {
@@ -162,6 +163,14 @@ export function Footer() {
           <div className="lg:col-span-2">
             <p className={COLUMN_LABEL_CLASS}>{t('footer.services')}</p>
             <ul className="space-y-2">
+              <li>
+                <Link
+                  to={withLocalePath(VIRTUAL_OFFICE_PATH, currentLocale)}
+                  className="text-sm text-muted-foreground hover:text-primary"
+                >
+                  {virtualOfficeLabel(currentLocale)}
+                </Link>
+              </li>
               {SERVICE_KEYS.map((key) => (
                 <li key={key}>
                   <Link
@@ -201,7 +210,10 @@ export function Footer() {
                   href={`mailto:${CONTACT_EMAIL}`}
                   className="group flex items-start gap-3 transition-colors hover:text-primary"
                 >
-                  <Mail aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <Mail
+                    aria-hidden
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  />
                   <span>{CONTACT_EMAIL}</span>
                 </a>
               </li>
@@ -210,7 +222,10 @@ export function Footer() {
                   placement="footer"
                   className="group flex items-start gap-3 transition-colors hover:text-primary"
                 >
-                  <Phone aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <Phone
+                    aria-hidden
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  />
                   <span className="tabular-nums">{PHONE_INTL}</span>
                 </CallLink>
               </li>
@@ -220,7 +235,10 @@ export function Footer() {
                   tel={OFFICE_PHONE_TEL}
                   className="group flex items-start gap-3 transition-colors hover:text-primary"
                 >
-                  <Phone aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <Phone
+                    aria-hidden
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  />
                   <span>
                     <span className="tabular-nums">{OFFICE_PHONE_INTL}</span>
                     <span className="ml-1 text-muted-foreground">
@@ -239,12 +257,18 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="group flex items-start gap-3 transition-colors hover:text-primary"
                   >
-                    <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <MapPin
+                      aria-hidden
+                      className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    />
                     <span>
                       {STREET}
                       <br />
                       {`${POSTAL_CODE} ${LOCALITY}`}
-                      <span aria-hidden className="mx-1 text-muted-foreground/50">
+                      <span
+                        aria-hidden
+                        className="mx-1 text-muted-foreground/50"
+                      >
                         ·
                       </span>
                       {t('footer.contactInfo.region')}
@@ -255,7 +279,10 @@ export function Footer() {
                 </address>
               </li>
               <li className="flex items-start gap-3">
-                <Clock aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <Clock
+                  aria-hidden
+                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                />
                 <span>
                   {t('footer.contactInfo.hours')}
                   <br />
@@ -315,7 +342,9 @@ export function Footer() {
                   decoding="async"
                   className="h-5 w-auto"
                 />
-                <span className="hover:text-primary transition-colors">Horizon Tech d.o.o.</span>
+                <span className="hover:text-primary transition-colors">
+                  Horizon Tech d.o.o.
+                </span>
               </a>
             </p>
           </div>

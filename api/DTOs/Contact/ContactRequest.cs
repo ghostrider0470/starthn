@@ -10,6 +10,9 @@ public class ContactRequest
     [JsonPropertyName("email")]
     public string Email { get; set; } = string.Empty;
 
+    [JsonPropertyName("phone")]
+    public string? Phone { get; set; }
+
     [JsonPropertyName("company")]
     public string? Company { get; set; }
 

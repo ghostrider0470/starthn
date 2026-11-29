@@ -1,5 +1,12 @@
 import { useMemo } from 'react'
+import { useLocation } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
+import { getLocaleFromPath } from '@/lib/i18n-utils'
+import {
+  VIRTUAL_OFFICE_PATH,
+  virtualOfficeDescription,
+  virtualOfficeLabel,
+} from '@/lib/virtual-office'
 import { featureFlags } from '@/lib/feature-flags'
 import { SERVICE_ROUTES } from '@/lib/service-routes'
 
@@ -38,8 +45,14 @@ export type NavEntries = {
 }
 
 export function useNavEntries(t: TFunction): NavEntries {
+  const locale = getLocaleFromPath(useLocation().pathname)
   return useMemo(() => {
     const solutionItems: Array<NavRouteItem> = [
+      {
+        title: virtualOfficeLabel(locale),
+        href: VIRTUAL_OFFICE_PATH,
+        description: virtualOfficeDescription(locale),
+      },
       {
         title: t('nav.enterpriseSoftware.title'),
         href: SERVICE_ROUTES.bookkeeping,
@@ -178,5 +191,5 @@ export function useNavEntries(t: TFunction): NavEntries {
       mobileQuickLinks: compactQuickLinks,
       mobileAccordionGroups: accordionGroups,
     }
-  }, [t])
+  }, [t, locale])
 }

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as Char123LocaleChar125RouteImport } from './routes/{-$locale}'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125WorkspaceRouteImport } from './routes/{-$locale}/workspace'
+import { Route as Char123LocaleChar125VirtualOfficeRouteImport } from './routes/{-$locale}/virtual-office'
 import { Route as Char123LocaleChar125UnauthorizedRouteImport } from './routes/{-$locale}/unauthorized'
 import { Route as Char123LocaleChar125TermsRouteImport } from './routes/{-$locale}/terms'
 import { Route as Char123LocaleChar125SupportRouteImport } from './routes/{-$locale}/support'
@@ -78,6 +79,12 @@ const Char123LocaleChar125WorkspaceRoute =
   Char123LocaleChar125WorkspaceRouteImport.update({
     id: '/workspace',
     path: '/workspace',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
+const Char123LocaleChar125VirtualOfficeRoute =
+  Char123LocaleChar125VirtualOfficeRouteImport.update({
+    id: '/virtual-office',
+    path: '/virtual-office',
     getParentRoute: () => Char123LocaleChar125Route,
   } as any)
 const Char123LocaleChar125UnauthorizedRoute =
@@ -404,6 +411,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/support': typeof Char123LocaleChar125SupportRoute
   '/{-$locale}/terms': typeof Char123LocaleChar125TermsRoute
   '/{-$locale}/unauthorized': typeof Char123LocaleChar125UnauthorizedRoute
+  '/{-$locale}/virtual-office': typeof Char123LocaleChar125VirtualOfficeRoute
   '/{-$locale}/workspace': typeof Char123LocaleChar125WorkspaceRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/admin/blog': typeof Char123LocaleChar125AdminBlogRoute
@@ -457,6 +465,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/support': typeof Char123LocaleChar125SupportRoute
   '/{-$locale}/terms': typeof Char123LocaleChar125TermsRoute
   '/{-$locale}/unauthorized': typeof Char123LocaleChar125UnauthorizedRoute
+  '/{-$locale}/virtual-office': typeof Char123LocaleChar125VirtualOfficeRoute
   '/{-$locale}/workspace': typeof Char123LocaleChar125WorkspaceRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/admin/blog': typeof Char123LocaleChar125AdminBlogRoute
@@ -513,6 +522,7 @@ export interface FileRoutesById {
   '/{-$locale}/support': typeof Char123LocaleChar125SupportRoute
   '/{-$locale}/terms': typeof Char123LocaleChar125TermsRoute
   '/{-$locale}/unauthorized': typeof Char123LocaleChar125UnauthorizedRoute
+  '/{-$locale}/virtual-office': typeof Char123LocaleChar125VirtualOfficeRoute
   '/{-$locale}/workspace': typeof Char123LocaleChar125WorkspaceRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/{-$locale}/admin/blog': typeof Char123LocaleChar125AdminBlogRoute
@@ -570,6 +580,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/support'
     | '/{-$locale}/terms'
     | '/{-$locale}/unauthorized'
+    | '/{-$locale}/virtual-office'
     | '/{-$locale}/workspace'
     | '/{-$locale}/'
     | '/{-$locale}/admin/blog'
@@ -623,6 +634,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/support'
     | '/{-$locale}/terms'
     | '/{-$locale}/unauthorized'
+    | '/{-$locale}/virtual-office'
     | '/{-$locale}/workspace'
     | '/{-$locale}'
     | '/{-$locale}/admin/blog'
@@ -678,6 +690,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/support'
     | '/{-$locale}/terms'
     | '/{-$locale}/unauthorized'
+    | '/{-$locale}/virtual-office'
     | '/{-$locale}/workspace'
     | '/{-$locale}/'
     | '/{-$locale}/admin/blog'
@@ -735,6 +748,13 @@ declare module '@tanstack/react-router' {
       path: '/workspace'
       fullPath: '/{-$locale}/workspace'
       preLoaderRoute: typeof Char123LocaleChar125WorkspaceRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
+    '/{-$locale}/virtual-office': {
+      id: '/{-$locale}/virtual-office'
+      path: '/virtual-office'
+      fullPath: '/{-$locale}/virtual-office'
+      preLoaderRoute: typeof Char123LocaleChar125VirtualOfficeRouteImport
       parentRoute: typeof Char123LocaleChar125Route
     }
     '/{-$locale}/unauthorized': {
@@ -1149,6 +1169,7 @@ interface Char123LocaleChar125RouteChildren {
   Char123LocaleChar125SupportRoute: typeof Char123LocaleChar125SupportRoute
   Char123LocaleChar125TermsRoute: typeof Char123LocaleChar125TermsRoute
   Char123LocaleChar125UnauthorizedRoute: typeof Char123LocaleChar125UnauthorizedRoute
+  Char123LocaleChar125VirtualOfficeRoute: typeof Char123LocaleChar125VirtualOfficeRoute
   Char123LocaleChar125WorkspaceRoute: typeof Char123LocaleChar125WorkspaceRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
   Char123LocaleChar125AuthCallbackRoute: typeof Char123LocaleChar125AuthCallbackRoute
@@ -1198,6 +1219,8 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
   Char123LocaleChar125SupportRoute: Char123LocaleChar125SupportRoute,
   Char123LocaleChar125TermsRoute: Char123LocaleChar125TermsRoute,
   Char123LocaleChar125UnauthorizedRoute: Char123LocaleChar125UnauthorizedRoute,
+  Char123LocaleChar125VirtualOfficeRoute:
+    Char123LocaleChar125VirtualOfficeRoute,
   Char123LocaleChar125WorkspaceRoute: Char123LocaleChar125WorkspaceRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
   Char123LocaleChar125AuthCallbackRoute: Char123LocaleChar125AuthCallbackRoute,

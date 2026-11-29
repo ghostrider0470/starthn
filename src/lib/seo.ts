@@ -75,13 +75,16 @@ export const PRIVATE_ROUTE_PREFIXES = [
  * shows one of these texts, so there it is noindex,follow, has no hreflang,
  * is not listed in any other locale's hreflang and is left out of the
  * sitemap. The legal pages exist in Bosnian and English only (Croatian shows
- * the Bosnian text).
+ * the Bosnian text). The virtual-office page has the same two texts, but its
+ * Croatian and Serbian URLs (Bosnian text) are indexed too, at the owner's
+ * request (2026-11-28); every other locale shows the English text.
  */
 export const PAGE_CONTENT_LOCALES: Readonly<
   Record<string, ReadonlyArray<string>>
 > = {
   '/privacy': ['bs-BA', 'en-US'],
   '/terms': ['bs-BA', 'en-US'],
+  '/virtual-office': ['bs-BA', 'en-US', 'hr-HR', 'sr-Latn'],
 }
 
 /**

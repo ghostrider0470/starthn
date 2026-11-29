@@ -34,6 +34,7 @@ export type CanonicalResult =
  * the route files.
  */
 export const KNOWN_TOP_SEGMENTS = [
+  'virtual-office',
   'about',
   'services',
   'contact',
@@ -84,7 +85,9 @@ const DEV_PREFIXES = ['/@', '/__', '/node_modules/', '/src/']
 const FILE_EXTENSION = /\.[a-z0-9]{1,8}$/i
 
 const SERVICE_SLUGS: ReadonlySet<string> = new Set(
-  Object.values(SERVICE_ROUTES).map((route) => route.replace(/^\/services\//, '')),
+  Object.values(SERVICE_ROUTES).map((route) =>
+    route.replace(/^\/services\//, ''),
+  ),
 )
 
 const NOT_FOUND = { kind: 'notFound' } as const
@@ -160,7 +163,10 @@ export function resolveCanonicalRequest(
   ) {
     return hostSwap()
   }
-  if (!production && DEV_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+  if (
+    !production &&
+    DEV_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+  ) {
     return null
   }
 
@@ -173,7 +179,8 @@ export function resolveCanonicalRequest(
   const rest = segmentLocale ? segments.slice(1) : segments
 
   // (e)
-  const legacyTarget = lookupLegacy(`/${rest.join('/')}`) ?? serviceSlugTarget(rest)
+  const legacyTarget =
+    lookupLegacy(`/${rest.join('/')}`) ?? serviceSlugTarget(rest)
   if (legacyTarget !== null) {
     return redirect(
       `${origin}${withLocalePath(legacyTarget, locale ?? DEFAULT_LOCALE)}`,

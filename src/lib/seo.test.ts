@@ -133,6 +133,11 @@ describe('buildLocalizedSeoHead', () => {
     expect(isIndexableLocaleForPage('/about', 'hr-HR')).toBe(true)
     expect(isIndexableLocaleForPage('/about', 'de-DE')).toBe(true)
     expect(isIndexableLocaleForPage('/privacy', 'de-DE')).toBe(false)
+    expect(isIndexableLocaleForPage('/virtual-office', 'bs-BA')).toBe(true)
+    expect(isIndexableLocaleForPage('/virtual-office', 'en-US')).toBe(true)
+    expect(isIndexableLocaleForPage('/virtual-office', 'hr-HR')).toBe(true)
+    expect(isIndexableLocaleForPage('/virtual-office', 'sr-Latn')).toBe(true)
+    expect(isIndexableLocaleForPage('/virtual-office', 'de-DE')).toBe(false)
   })
 
   it('treats a null allowed list as no filter', () => {
