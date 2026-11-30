@@ -21,6 +21,15 @@ import type ClarityDefault from '@microsoft/clarity'
 import { getConsent } from '@/lib/consent'
 
 const GA_MEASUREMENT_ID = 'G-ECRK2ED5C4'
+/**
+ * The Google tag from the owner's Google Ads / Analytics setup (2026-11-30).
+ * It configures itself on load: today its only destination is the GA4
+ * property below, and Google Ads destinations are attached to it in Google's
+ * UI, not here. It sends its own page views (enhanced measurement), so ours
+ * go to GA_MEASUREMENT_ID only; custom events reach every destination.
+ */
+const GOOGLE_TAG_ID = 'GTM-59NK6TL2'
+const GOOGLE_TAG_GA_DESTINATION = 'G-SFSPMLSET7'
 const CLARITY_PROJECT_ID = 'wayn0660lq'
 
 type GA = typeof ReactGA4
@@ -47,9 +56,19 @@ function hasConsent(): boolean {
 
 /** GA's official opt-out flag: when true, gtag.js sends nothing. */
 function setGADisabled(disabled: boolean): void {
-  ;(window as unknown as Record<string, unknown>)[
-    `ga-disable-${GA_MEASUREMENT_ID}`
-  ] = disabled
+  const flags = window as unknown as Record<string, unknown>
+  flags[`ga-disable-${GA_MEASUREMENT_ID}`] = disabled
+  flags[`ga-disable-${GOOGLE_TAG_GA_DESTINATION}`] = disabled
+}
+
+/** Inject the Google tag once. Only called after consent (see loadGA). */
+function injectGoogleTag(): void {
+  const src = `https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}`
+  if (document.querySelector(`script[src="${src}"]`)) return
+  const script = document.createElement('script')
+  script.async = true
+  script.src = src
+  document.head.appendChild(script)
 }
 
 function withoutPII(traits: Traits): Traits {
@@ -87,6 +106,9 @@ function loadGA(): Promise<GA | null> {
         ReactGA.initialize(GA_MEASUREMENT_ID, {
           gtagOptions: { send_page_view: false },
         })
+        // After initialize(): it defines gtag and sends gtag('js', date),
+        // which the Google tag expects to find in the dataLayer.
+        injectGoogleTag()
         return ReactGA
       })
       .catch((error: unknown) => {
@@ -179,10 +201,11 @@ async function page(path: string, title?: string): Promise<void> {
   if (!hasConsent()) return
   const ga = await loadGA()
   if (!ga || !hasConsent()) return // withdrawn while gtag was loading
-  ga.send({
-    hitType: 'pageview',
-    page: path,
-    title: title ?? document.title,
+  ga.gtag('event', 'page_view', {
+    page_path: path,
+    page_title: title ?? document.title,
+    // The Google tag counts its own page views; see GOOGLE_TAG_ID.
+    send_to: GA_MEASUREMENT_ID,
   })
 }
 
@@ -216,6 +239,7 @@ export type TelClickPlacement =
   | 'contact_card'
   | 'contact_location'
   | 'footer'
+  | 'virtual_office'
 
 /**
  * A visitor tapped a tel: link. Goes through event(), so like every event it

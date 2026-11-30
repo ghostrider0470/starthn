@@ -8,6 +8,7 @@ import type { VirtualOfficeCopy } from './content'
 import type { VirtualOfficePackage } from '@/lib/virtual-office'
 import { VIRTUAL_OFFICE_PACKAGES } from '@/lib/virtual-office'
 import { submitContactForm } from '@/services/contact.service'
+import { analytics } from '@/lib/analytics'
 import { loadTurnstileScript } from '@/lib/turnstile'
 import { withLocalePath } from '@/lib/i18n-utils'
 import { Button } from '@/components/ui/button'
@@ -66,6 +67,11 @@ export function VirtualOfficeForm({
           turnstileToken: token,
         })
         if (!result.success) throw new Error('Enquiry rejected')
+        // The conversion: a sent enquiry (GA4's recommended lead event).
+        void analytics.event('generate_lead', {
+          form: 'virtual_office',
+          package: selectedPackage,
+        })
         setStatus('success')
         form.reset()
         onPackageChange('')

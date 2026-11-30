@@ -22,6 +22,10 @@ vi.mock('react-ga4', () => ({ default: ga }))
 vi.mock('@microsoft/clarity', () => ({ default: clarity }))
 
 const GA_DISABLE_FLAG = 'ga-disable-G-ECRK2ED5C4'
+const GOOGLE_TAG_SRC = 'https://www.googletagmanager.com/gtm.js?id=GTM-59NK6TL2'
+const googleTag = () => document.querySelector(`script[src="${GOOGLE_TAG_SRC}"]`)
+const pageViews = () =>
+  ga.gtag.mock.calls.filter(([cmd, name]) => cmd === 'event' && name === 'page_view')
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -29,6 +33,7 @@ beforeEach(() => {
   __resetAnalyticsForTests()
   vi.clearAllMocks()
   delete (window as unknown as Record<string, unknown>)[GA_DISABLE_FLAG]
+  googleTag()?.remove()
 })
 
 describe('without consent', () => {
@@ -46,11 +51,12 @@ describe('without consent', () => {
     await analytics.reset()
 
     expect(ga.initialize).not.toHaveBeenCalled()
-    expect(ga.send).not.toHaveBeenCalled()
+    expect(pageViews()).toHaveLength(0)
     expect(ga.event).not.toHaveBeenCalled()
     expect(ga.gtag).not.toHaveBeenCalled()
     expect(clarity.init).not.toHaveBeenCalled()
     expect(clarity.event).not.toHaveBeenCalled()
+    expect(googleTag()).toBeNull()
   })
 })
 
@@ -64,6 +70,7 @@ describe('with consent', () => {
     expect(ga.initialize).toHaveBeenCalledWith('G-ECRK2ED5C4', {
       gtagOptions: { send_page_view: false },
     })
+    expect(document.querySelectorAll(`script[src="${GOOGLE_TAG_SRC}"]`)).toHaveLength(1)
     expect(clarity.init).toHaveBeenCalledTimes(1)
     expect(clarity.init).toHaveBeenCalledWith('wayn0660lq')
     expect(clarity.consentV2).toHaveBeenCalledWith({
@@ -76,20 +83,20 @@ describe('with consent', () => {
     await analytics.page('/bs-BA/about?ref=x', 'O nama')
 
     expect(ga.initialize).toHaveBeenCalledTimes(1)
-    expect(ga.send).toHaveBeenCalledWith({
-      hitType: 'pageview',
-      page: '/bs-BA/about?ref=x',
-      title: 'O nama',
+    expect(ga.gtag).toHaveBeenCalledWith('event', 'page_view', {
+      page_path: '/bs-BA/about?ref=x',
+      page_title: 'O nama',
+      send_to: 'G-ECRK2ED5C4',
     })
   })
 
   it('page() defaults the title to document.title', async () => {
     document.title = 'Start HN'
     await analytics.page('/bs-BA')
-    expect(ga.send).toHaveBeenCalledWith({
-      hitType: 'pageview',
-      page: '/bs-BA',
-      title: 'Start HN',
+    expect(ga.gtag).toHaveBeenCalledWith('event', 'page_view', {
+      page_path: '/bs-BA',
+      page_title: 'Start HN',
+      send_to: 'G-ECRK2ED5C4',
     })
   })
 
@@ -141,7 +148,7 @@ describe('revoke()', () => {
     expect(document.cookie).toContain('starthn-theme=dark')
 
     await analytics.page('/bs-BA')
-    expect(ga.send).not.toHaveBeenCalled()
+    expect(pageViews()).toHaveLength(0)
   })
 
   it('consent withdrawn while the providers load: GA stays disabled, Clarity never starts', async () => {
@@ -158,7 +165,7 @@ describe('revoke()', () => {
     // initialize() injects gtag.js from Google: never after a refusal.
     expect(ga.initialize).not.toHaveBeenCalled()
     await analytics.page('/bs-BA')
-    expect(ga.send).not.toHaveBeenCalled()
+    expect(pageViews()).toHaveLength(0)
   })
 
   it('loads gtag.js on the next grant after a withdrawal during loading', async () => {
@@ -173,7 +180,7 @@ describe('revoke()', () => {
     await analytics.page('/bs-BA', 'Start HN')
 
     expect(ga.initialize).toHaveBeenCalledTimes(1)
-    expect(ga.send).toHaveBeenCalledTimes(1)
+    expect(pageViews()).toHaveLength(1)
     expect((window as unknown as Record<string, unknown>)[GA_DISABLE_FLAG]).toBe(
       false,
     )

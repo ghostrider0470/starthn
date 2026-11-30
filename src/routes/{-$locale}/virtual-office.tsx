@@ -17,6 +17,7 @@ import {
 } from '@/lib/virtual-office'
 import { withLocalePath } from '@/lib/i18n-utils'
 import { cn } from '@/lib/utils'
+import { analytics } from '@/lib/analytics'
 
 export const Route = createFileRoute('/{-$locale}/virtual-office')({
   head: ({ params }) => virtualOfficeHead(params.locale),
@@ -130,7 +131,10 @@ function VirtualOfficePage() {
                   >
                     <a
                       href="#inquiry"
-                      onClick={() => setSelectedPackage(id)}
+                      onClick={() => {
+                        setSelectedPackage(id)
+                        void analytics.event('package_select', { package: id })
+                      }}
                       aria-label={`${c.select}: ${p.name}`}
                     >
                       {c.select}
@@ -213,6 +217,7 @@ function VirtualOfficePage() {
             <address className="mt-8 space-y-2 not-italic">
               <a
                 href={`tel:${VIRTUAL_OFFICE_TEL}`}
+                onClick={() => void analytics.telClick('virtual_office')}
                 className="flex min-h-11 items-center gap-3 font-semibold hover:text-primary"
               >
                 <Phone aria-hidden className="size-5 text-primary" />
@@ -220,6 +225,11 @@ function VirtualOfficePage() {
               </a>
               <a
                 href={`mailto:${VIRTUAL_OFFICE_EMAIL}`}
+                onClick={() =>
+                  void analytics.event('email_click', {
+                    placement: 'virtual_office',
+                  })
+                }
                 className="flex min-h-11 items-center gap-3 font-semibold hover:text-primary"
               >
                 <Mail aria-hidden className="size-5 text-primary" />
