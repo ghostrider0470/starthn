@@ -19,7 +19,7 @@ import { getLocaleFromPath, withLocalePath } from '@/lib/i18n-utils'
  */
 const FALLBACK = {
   title: 'Cookies and privacy',
-  text: 'With your consent, we use Google Analytics and Microsoft Clarity to understand how the site is used and to improve it. Without consent they are not loaded, and you can change your choice at any time.',
+  text: 'With your consent, we use Google Analytics and Microsoft Clarity to understand how the site is used and to improve it. Without consent they set no cookies, and you can change your choice at any time.',
   accept: 'Accept',
   reject: 'Decline',
   privacyLink: 'Privacy policy',

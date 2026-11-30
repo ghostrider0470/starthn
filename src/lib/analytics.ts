@@ -2,9 +2,11 @@
  * Unified analytics layer — wraps GA4 + Microsoft Clarity behind a single API.
  * All provider imports are dynamic to avoid crashing the Worker (no `window` on server).
  *
- * Consent (decision D4): nothing here loads a script or sets a cookie unless
+ * Consent: nothing here loads a script or sets a cookie unless
  * getConsent() === 'granted'. Every call re-checks consent, so a visitor who
- * has not decided (or declined) never downloads gtag.js or the Clarity tag.
+ * has not decided (or declined) never downloads GA4's own gtag.js or the
+ * Clarity tag. The one exception lives outside this file: the owner's Google
+ * tag is always in the document head, consent-denied (see google-tag.ts).
  *
  * Usage:
  *   analytics.init()                          — load GA4 + Clarity (after consent)
@@ -19,17 +21,12 @@
 import type ReactGA4 from 'react-ga4'
 import type ClarityDefault from '@microsoft/clarity'
 import { getConsent } from '@/lib/consent'
+import {
+  GOOGLE_TAG_GA_DESTINATION,
+  updateGoogleConsent,
+} from '@/lib/google-tag'
 
 const GA_MEASUREMENT_ID = 'G-ECRK2ED5C4'
-/**
- * The Google tag from the owner's Google Ads / Analytics setup (2026-11-30).
- * It configures itself on load: today its only destination is the GA4
- * property below, and Google Ads destinations are attached to it in Google's
- * UI, not here. It sends its own page views (enhanced measurement), so ours
- * go to GA_MEASUREMENT_ID only; custom events reach every destination.
- */
-const GOOGLE_TAG_ID = 'GTM-59NK6TL2'
-const GOOGLE_TAG_GA_DESTINATION = 'G-SFSPMLSET7'
 const CLARITY_PROJECT_ID = 'wayn0660lq'
 
 type GA = typeof ReactGA4
@@ -61,16 +58,6 @@ function setGADisabled(disabled: boolean): void {
   flags[`ga-disable-${GOOGLE_TAG_GA_DESTINATION}`] = disabled
 }
 
-/** Inject the Google tag once. Only called after consent (see loadGA). */
-function injectGoogleTag(): void {
-  const src = `https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}`
-  if (document.querySelector(`script[src="${src}"]`)) return
-  const script = document.createElement('script')
-  script.async = true
-  script.src = src
-  document.head.appendChild(script)
-}
-
 function withoutPII(traits: Traits): Traits {
   return Object.fromEntries(
     Object.entries(traits).filter(([key]) => !PII_TRAIT_KEYS.has(key)),
@@ -96,19 +83,13 @@ function loadGA(): Promise<GA | null> {
           return null
         }
         setGADisabled(false)
-        // Visitor consented to analytics only — keep advertising signals off.
-        ReactGA.gtag('consent', 'default', {
-          analytics_storage: 'granted',
-          ad_storage: 'denied',
-          ad_user_data: 'denied',
-          ad_personalization: 'denied',
-        })
+        // The document head already set every signal to "denied" (see
+        // google-tag.ts). Visitor consented to analytics only — advertising
+        // signals stay off.
+        updateGoogleConsent(true)
         ReactGA.initialize(GA_MEASUREMENT_ID, {
           gtagOptions: { send_page_view: false },
         })
-        // After initialize(): it defines gtag and sends gtag('js', date),
-        // which the Google tag expects to find in the dataLayer.
-        injectGoogleTag()
         return ReactGA
       })
       .catch((error: unknown) => {
@@ -314,6 +295,9 @@ async function revoke(): Promise<void> {
   if (!isClient()) return
   revoked = true
   setGADisabled(true)
+  // The always-loaded Google tag must hear the withdrawal even when GA4 was
+  // never loaded in this session.
+  updateGoogleConsent(false)
 
   if (gaReady) {
     try {

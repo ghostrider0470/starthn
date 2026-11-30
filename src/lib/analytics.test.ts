@@ -70,7 +70,8 @@ describe('with consent', () => {
     expect(ga.initialize).toHaveBeenCalledWith('G-ECRK2ED5C4', {
       gtagOptions: { send_page_view: false },
     })
-    expect(document.querySelectorAll(`script[src="${GOOGLE_TAG_SRC}"]`)).toHaveLength(1)
+    // The Google tag lives in the document head, never injected from here.
+    expect(googleTag()).toBeNull()
     expect(clarity.init).toHaveBeenCalledTimes(1)
     expect(clarity.init).toHaveBeenCalledWith('wayn0660lq')
     expect(clarity.consentV2).toHaveBeenCalledWith({

@@ -25,6 +25,7 @@ import { LoadingState } from '@/components/layout/LoadingState'
 import { OfflineFallback } from '@/components/layout/OfflineFallback'
 import { CookieConsent } from '@/components/CookieConsent'
 import { PrioritizedHeadContent } from '@/components/layout/PrioritizedHeadContent'
+import { GOOGLE_TAG_INIT_SCRIPT, GOOGLE_TAG_SRC } from '@/lib/google-tag'
 import { DeferredChatWidget } from '@/components/chat/DeferredChatWidget'
 import { ChatProvider } from '@/contexts/ChatContext'
 import { ensureRouteResources } from '@/i18n'
@@ -148,8 +149,9 @@ function RootComponent() {
             >
               {content}
             </Suspense>
-            {/* Analytics consent (decision D4): GA4 and Clarity load only after
-                an explicit "Accept". Renders nothing during SSR. */}
+            {/* Analytics consent: GA4's own tag and Clarity load only after an
+                explicit "Accept"; the Google tag in the head is always loaded
+                but consent-denied until then. Renders nothing during SSR. */}
             <CookieConsent />
           </AppErrorBoundary>
         </AuthProvider>
@@ -178,6 +180,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang={locale} dir={getLocaleDir(locale)} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Google tag, consent-denied by default (see lib/google-tag.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_INIT_SCRIPT }} />
+        {/* defer, not async: React hoists async scripts above the inline
+            one, and the consent defaults must be set before the tag runs. */}
+        <script defer src={GOOGLE_TAG_SRC} />
         {/* <HeadContent />, with the JS modulepreloads at low priority. */}
         <PrioritizedHeadContent />
       </head>
@@ -236,7 +243,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
             'računovodstvo, knjigovodstvo, porezno savjetovanje, virtualni CFO, finansijsko izvještavanje, Sarajevo, Ilidža, Bosna i Hercegovina',
         },
         { name: 'author', content: 'Start HN' },
-        { name: 'robots', content: isNotFound ? 'noindex,follow' : 'index,follow' },
+        {
+          name: 'robots',
+          content: isNotFound ? 'noindex,follow' : 'index,follow',
+        },
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: 'Start HN' },
         { property: 'og:title', content: page.title },
@@ -261,8 +271,18 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         // modulepreload links, so the render-blocking CSS starts downloading
         // first instead of competing with ~250 KB of JS on slow connections.
         { rel: 'stylesheet', href: appCss, precedence: 'default' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
-        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png' },
+        {
+          rel: 'icon',
+          type: 'image/png',
+          sizes: '32x32',
+          href: '/favicon-32.png',
+        },
+        {
+          rel: 'icon',
+          type: 'image/png',
+          sizes: '192x192',
+          href: '/icon-192.png',
+        },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/manifest.json' },
       ],
