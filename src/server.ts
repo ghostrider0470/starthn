@@ -13,11 +13,11 @@ import { handleImageRequest } from './server/image-handler'
 import { handleHealth } from './server/health'
 import { handleSitemap } from './server/sitemap'
 import { isHackSpam } from './server/spam-guard'
-import { resolveRouteTemplatePath } from './server/route-template-guard'
 import {
-  redirectOrigin,
-  resolveCanonicalRequest,
-} from './server/canonical-url'
+  hasStrayBraces,
+  resolveRouteTemplatePath,
+} from './server/route-template-guard'
+import { redirectOrigin, resolveCanonicalRequest } from './server/canonical-url'
 import {
   HTML_CACHE_CONTROL,
   deploymentIdFrom,
@@ -69,6 +69,16 @@ app.use('*', async (c, next) => {
   if (target) {
     // Absolute www URL, so an apex request also lands in one hop.
     return c.redirect(`${redirectOrigin(url)}${target}${url.search}`, 301)
+  }
+  if (hasStrayBraces(url.pathname)) {
+    return new Response('404 Not Found', {
+      status: 404,
+      headers: {
+        'content-type': 'text/plain; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-robots-tag': 'noindex',
+      },
+    })
   }
   return next()
 })
@@ -152,7 +162,13 @@ app.use('/api/*', async (c, next) => {
   if (c.env?.MAINTENANCE_MODE === 'true') {
     const method = c.req.method
     if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
-      return c.json({ error: 'Maintenance in progress. Write endpoints are temporarily unavailable.' }, 503)
+      return c.json(
+        {
+          error:
+            'Maintenance in progress. Write endpoints are temporarily unavailable.',
+        },
+        503,
+      )
     }
   }
   await next()
@@ -172,7 +188,11 @@ type D1PrimaryRouteOptions = {
   proxyOnNull?: boolean
 }
 
-function d1PrimaryError(message: string, status = 500, extra: Record<string, unknown> = {}) {
+function d1PrimaryError(
+  message: string,
+  status = 500,
+  extra: Record<string, unknown> = {},
+) {
   return new Response(JSON.stringify({ error: message, ...extra }), {
     status,
     headers: { 'Content-Type': 'application/json' },
@@ -188,10 +208,14 @@ async function handleD1PrimaryRoute(
 
   const missing = getD1PrimaryMissingBindings(c.env, options.requiredBindings)
   if (missing.length > 0) {
-    return d1PrimaryError('D1_PRIMARY is enabled but required Worker bindings are missing.', 500, {
-      missingBindings: missing,
-      hint: 'For local `npx wrangler dev`, set these in .dev.vars. Do not let this route proxy to Azure.',
-    })
+    return d1PrimaryError(
+      'D1_PRIMARY is enabled but required Worker bindings are missing.',
+      500,
+      {
+        missingBindings: missing,
+        hint: 'For local `npx wrangler dev`, set these in .dev.vars. Do not let this route proxy to Azure.',
+      },
+    )
   }
 
   try {
@@ -215,13 +239,39 @@ async function handleD1PrimaryRoute(
 app.all('/api/auth/*', (c) => handleD1PrimaryRoute(c, handleAuthRoute))
 
 // ─── User/profile routes ────────────────────────────────────
-app.all('/api/user/*', (c) => handleD1PrimaryRoute(c, handleProfileRoute, { proxyOnNull: true }))
+app.all('/api/user/*', (c) =>
+  handleD1PrimaryRoute(c, handleProfileRoute, { proxyOnNull: true }),
+)
 
 // ─── Admin routes ──────────────────────────────────────────
-app.all('/api/manage/*', (c) => handleD1PrimaryRoute(c, (req, env) => handleAdminRoute(req, env, c.executionCtx), { proxyOnNull: true }))
-app.get('/api/roles', (c) => handleD1PrimaryRoute(c, (req, env) => handleAdminRoute(req, env, c.executionCtx), { proxyOnNull: true }))
-app.get('/api/roles/*', (c) => handleD1PrimaryRoute(c, (req, env) => handleAdminRoute(req, env, c.executionCtx), { proxyOnNull: true }))
-app.get('/api/permissions', (c) => handleD1PrimaryRoute(c, (req, env) => handleAdminRoute(req, env, c.executionCtx), { proxyOnNull: true }))
+app.all('/api/manage/*', (c) =>
+  handleD1PrimaryRoute(
+    c,
+    (req, env) => handleAdminRoute(req, env, c.executionCtx),
+    { proxyOnNull: true },
+  ),
+)
+app.get('/api/roles', (c) =>
+  handleD1PrimaryRoute(
+    c,
+    (req, env) => handleAdminRoute(req, env, c.executionCtx),
+    { proxyOnNull: true },
+  ),
+)
+app.get('/api/roles/*', (c) =>
+  handleD1PrimaryRoute(
+    c,
+    (req, env) => handleAdminRoute(req, env, c.executionCtx),
+    { proxyOnNull: true },
+  ),
+)
+app.get('/api/permissions', (c) =>
+  handleD1PrimaryRoute(
+    c,
+    (req, env) => handleAdminRoute(req, env, c.executionCtx),
+    { proxyOnNull: true },
+  ),
+)
 
 // ─── Upload routes ─────────────────────────────────────────
 app.post('/api/upload/image', (c) =>
@@ -317,7 +367,10 @@ app.all('*', async (c) => {
   // "sitemap.xml" as a locale segment and route it into the app. The handler
   // answers 410 for /sitemap-<code>.xml of any non-indexable locale.
   const { pathname } = url
-  if (pathname === '/sitemap.xml' || (pathname.startsWith('/sitemap-') && pathname.endsWith('.xml'))) {
+  if (
+    pathname === '/sitemap.xml' ||
+    (pathname.startsWith('/sitemap-') && pathname.endsWith('.xml'))
+  ) {
     const res = await handleSitemap(request, c.env)
     if (res) return res
     return c.notFound()
@@ -331,7 +384,8 @@ app.all('*', async (c) => {
   // With the version_metadata binding, each deploy gets its own keys, so no
   // page from the previous deploy (linking deleted /assets files) is replayed.
   const cacheablePath = isHtmlCacheable(pathname)
-  const cache = request.method === 'GET' && cacheablePath ? caches.default : null
+  const cache =
+    request.method === 'GET' && cacheablePath ? caches.default : null
   const cacheKeyUrl = htmlCacheKeyUrl(url)
   const cacheKey = cache
     ? new Request(htmlCacheKey(cacheKeyUrl, deploymentIdFrom(c.env)), {

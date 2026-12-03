@@ -20,7 +20,18 @@ export function resolveRouteTemplatePath(pathname: string): string | null {
   const segments = decoded.split('/').filter(Boolean)
   if (!segments.some((segment) => TEMPLATE_SEGMENT.test(segment))) return null
 
-  const realPath =
-    `/${segments.filter((segment) => !TEMPLATE_SEGMENT.test(segment)).join('/')}`
+  const realPath = `/${segments.filter((segment) => !TEMPLATE_SEGMENT.test(segment)).join('/')}`
   return withLocalePath(realPath, DEFAULT_LOCALE)
+}
+
+/**
+ * Any other path with a brace ("/bs-BA/{foo}") can never match a route, and
+ * the SSR router redirects it to itself the same way. Answer 404 instead.
+ */
+export function hasStrayBraces(pathname: string): boolean {
+  try {
+    return /[{}]/.test(decodeURIComponent(pathname))
+  } catch {
+    return false
+  }
 }
